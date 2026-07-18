@@ -1,9 +1,7 @@
-namespace CourseEnrollmentAPI.Models
+namespace CourseEnrollment.Domain.Core.Entities
 {
-    public class Enrollment
+    public class Enrollment : BaseEntity
     {
-        public int Id { get; set; }
-
         public int StudentId { get; set; }
         public Student? Student { get; set; }
 

@@ -1,7 +1,6 @@
-namespace CourseEnrollmentAPI.DTOs
+namespace CourseEnrollment.Infrastructure.Models
 {
-    // DTO used to return student information
-    public class StudentDto
+    public class StudentModel
     {
         public int Id { get; set; }
         public string FirstName { get; set; } = string.Empty;
@@ -11,8 +10,7 @@ namespace CourseEnrollmentAPI.DTOs
         public string Phone { get; set; } = string.Empty;
     }
 
-    // DTO used to create a student
-    public class StudentCreateDto
+    public class StudentCreateModel
     {
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
@@ -21,8 +19,7 @@ namespace CourseEnrollmentAPI.DTOs
         public string Phone { get; set; } = string.Empty;
     }
 
-    // DTO used to update a student
-    public class StudentUpdateDto
+    public class StudentUpdateModel
     {
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;

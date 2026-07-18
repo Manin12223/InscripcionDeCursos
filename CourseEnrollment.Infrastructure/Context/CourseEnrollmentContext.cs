@@ -1,11 +1,11 @@
-using CourseEnrollmentAPI.Models;
+using CourseEnrollment.Domain.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace CourseEnrollmentAPI.Data
+namespace CourseEnrollment.Infrastructure.Context
 {
-    public class ApplicationDbContext : DbContext
+    public class CourseEnrollmentContext : DbContext
     {
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+        public CourseEnrollmentContext(DbContextOptions<CourseEnrollmentContext> options)
             : base(options)
         {
         }
@@ -30,10 +30,15 @@ namespace CourseEnrollmentAPI.Data
                 .HasForeignKey(e => e.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Ensure the student's identification number is unique
+            // Student identification number must be unique
             modelBuilder.Entity<Student>()
                 .HasIndex(s => s.IdentificationNumber)
                 .IsUnique();
+
+            // Decimal precision
+            modelBuilder.Entity<Enrollment>()
+                .Property(e => e.AmountPaid)
+                .HasPrecision(10, 2);
 
             base.OnModelCreating(modelBuilder);
         }

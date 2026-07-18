@@ -1,7 +1,6 @@
-namespace CourseEnrollmentAPI.DTOs
+namespace CourseEnrollment.Infrastructure.Models
 {
-    // DTO used to return course information
-    public class CourseDto
+    public class CourseModel
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
@@ -10,16 +9,14 @@ namespace CourseEnrollmentAPI.DTOs
         public int AvailableSeats { get; set; }
     }
 
-    // DTO used to create a course
-    public class CourseCreateDto
+    public class CourseCreateModel
     {
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public int TotalSeats { get; set; }
     }
 
-    // DTO used to update a course
-    public class CourseUpdateDto
+    public class CourseUpdateModel
     {
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;

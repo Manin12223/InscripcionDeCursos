@@ -1,7 +1,6 @@
-namespace CourseEnrollmentAPI.DTOs
+namespace CourseEnrollment.Infrastructure.Models
 {
-    // DTO used to return enrollment information
-    public class EnrollmentDto
+    public class EnrollmentModel
     {
         public int Id { get; set; }
         public int StudentId { get; set; }
@@ -13,16 +12,14 @@ namespace CourseEnrollmentAPI.DTOs
         public decimal AmountPaid { get; set; }
     }
 
-    // DTO used to create an enrollment
-    public class EnrollmentCreateDto
+    public class EnrollmentCreateModel
     {
         public int StudentId { get; set; }
         public int CourseId { get; set; }
         public decimal AmountPaid { get; set; }
     }
 
-    // DTO used to update an enrollment (status and amount paid)
-    public class EnrollmentUpdateDto
+    public class EnrollmentUpdateModel
     {
         public string Status { get; set; } = string.Empty;
         public decimal AmountPaid { get; set; }
