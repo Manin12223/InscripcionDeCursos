@@ -1,3 +1,5 @@
+using CourseEnrollment.Application.Contract;
+using CourseEnrollment.Application.Services;
 using CourseEnrollment.Infrastructure.Context;
 using CourseEnrollment.Infrastructure.Interfaces;
 using CourseEnrollment.Infrastructure.Repositories;
@@ -12,10 +14,15 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<CourseEnrollmentContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Register repositories for dependency injection
+// Register repositories
 builder.Services.AddScoped<ICourseRepository, CourseRepository>();
 builder.Services.AddScoped<IStudentRepository, StudentRepository>();
 builder.Services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
+
+// Register services
+builder.Services.AddScoped<ICourseService, CourseService>();
+builder.Services.AddScoped<IStudentService, StudentService>();
+builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
 
 // Swagger / OpenAPI
 builder.Services.AddEndpointsApiExplorer();
@@ -31,9 +38,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
-
 app.Run();

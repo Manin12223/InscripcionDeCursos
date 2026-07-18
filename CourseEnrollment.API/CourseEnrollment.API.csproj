@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CourseEnrollment.Application\CourseEnrollment.Application.csproj" />
     <ProjectReference Include="..\CourseEnrollment.Infrastructure\CourseEnrollment.Infrastructure.csproj" />
     <ProjectReference Include="..\CourseEnrollment.Domain\CourseEnrollment.Domain.csproj" />
   </ItemGroup>
