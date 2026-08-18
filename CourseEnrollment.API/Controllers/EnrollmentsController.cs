@@ -1,6 +1,5 @@
-using CourseEnrollment.Domain.Core.Entities;
-using CourseEnrollment.Infrastructure.Interfaces;
-using CourseEnrollment.Infrastructure.Models;
+using CourseEnrollment.Application.Contract;
+using CourseEnrollment.Application.Dtos.Enrollment;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CourseEnrollment.API.Controllers
@@ -9,143 +8,50 @@ namespace CourseEnrollment.API.Controllers
     [ApiController]
     public class EnrollmentsController : ControllerBase
     {
-        private readonly IEnrollmentRepository _enrollmentRepository;
-        private readonly ICourseRepository _courseRepository;
-        private readonly IStudentRepository _studentRepository;
+        private readonly IEnrollmentService _enrollmentService;
 
-        public EnrollmentsController(
-            IEnrollmentRepository enrollmentRepository,
-            ICourseRepository courseRepository,
-            IStudentRepository studentRepository)
+        public EnrollmentsController(IEnrollmentService enrollmentService)
         {
-            _enrollmentRepository = enrollmentRepository;
-            _courseRepository = courseRepository;
-            _studentRepository = studentRepository;
+            _enrollmentService = enrollmentService;
         }
 
         // GET: api/Enrollments
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<EnrollmentModel>>> GetEnrollments()
+        public async Task<ActionResult<IEnumerable<EnrollmentGetDto>>> GetEnrollments()
         {
-            var enrollments = await _enrollmentRepository.GetEnrollmentsWithDetailsAsync();
-
-            var enrollmentModels = enrollments.Select(e => new EnrollmentModel
-            {
-                Id = e.Id,
-                StudentId = e.StudentId,
-                StudentName = e.Student!.FirstName + " " + e.Student!.LastName,
-                CourseId = e.CourseId,
-                CourseName = e.Course!.Name,
-                EnrollmentDate = e.EnrollmentDate,
-                Status = e.Status,
-                AmountPaid = e.AmountPaid
-            });
-
-            return Ok(enrollmentModels);
+            var enrollments = await _enrollmentService.GetAllAsync();
+            return Ok(enrollments);
         }
 
         // GET: api/Enrollments/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<EnrollmentModel>> GetEnrollment(int id)
+        public async Task<ActionResult<EnrollmentGetDto>> GetEnrollment(int id)
         {
-            var enrollment = await _enrollmentRepository.GetEnrollmentWithDetailsByIdAsync(id);
-
+            var enrollment = await _enrollmentService.GetByIdAsync(id);
             if (enrollment == null)
                 return NotFound($"Enrollment with id {id} was not found.");
 
-            var enrollmentModel = new EnrollmentModel
-            {
-                Id = enrollment.Id,
-                StudentId = enrollment.StudentId,
-                StudentName = enrollment.Student!.FirstName + " " + enrollment.Student!.LastName,
-                CourseId = enrollment.CourseId,
-                CourseName = enrollment.Course!.Name,
-                EnrollmentDate = enrollment.EnrollmentDate,
-                Status = enrollment.Status,
-                AmountPaid = enrollment.AmountPaid
-            };
-
-            return Ok(enrollmentModel);
+            return Ok(enrollment);
         }
 
         // POST: api/Enrollments
         [HttpPost]
-        public async Task<ActionResult<EnrollmentModel>> PostEnrollment(EnrollmentCreateModel enrollmentCreateModel)
+        public async Task<IActionResult> PostEnrollment(EnrollmentCreateDto enrollmentCreateDto)
         {
-            var course = await _courseRepository.GetByIdAsync(enrollmentCreateModel.CourseId);
-            if (course == null)
-                return NotFound($"Course with id {enrollmentCreateModel.CourseId} was not found.");
+            var result = await _enrollmentService.CreateAsync(enrollmentCreateDto);
+            if (!result.IsSuccess)
+                return BadRequest(result.Message);
 
-            var student = await _studentRepository.GetByIdAsync(enrollmentCreateModel.StudentId);
-            if (student == null)
-                return NotFound($"Student with id {enrollmentCreateModel.StudentId} was not found.");
-
-            if (course.AvailableSeats <= 0)
-                return BadRequest("There are no available seats for this course.");
-
-            var enrollment = new Enrollment
-            {
-                StudentId = enrollmentCreateModel.StudentId,
-                CourseId = enrollmentCreateModel.CourseId,
-                EnrollmentDate = DateTime.Now,
-                Status = "Pending",
-                AmountPaid = enrollmentCreateModel.AmountPaid
-            };
-
-            course.AvailableSeats -= 1;
-            _courseRepository.Update(course);
-
-            await _enrollmentRepository.AddAsync(enrollment);
-            await _enrollmentRepository.SaveChangesAsync();
-
-            var enrollmentModel = new EnrollmentModel
-            {
-                Id = enrollment.Id,
-                StudentId = enrollment.StudentId,
-                StudentName = student.FirstName + " " + student.LastName,
-                CourseId = enrollment.CourseId,
-                CourseName = course.Name,
-                EnrollmentDate = enrollment.EnrollmentDate,
-                Status = enrollment.Status,
-                AmountPaid = enrollment.AmountPaid
-            };
-
-            return CreatedAtAction(nameof(GetEnrollment), new { id = enrollment.Id }, enrollmentModel);
+            return Ok(result.Message);
         }
 
         // PUT: api/Enrollments/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutEnrollment(int id, EnrollmentUpdateModel enrollmentUpdateModel)
+        public async Task<IActionResult> PutEnrollment(int id, EnrollmentUpdateDto enrollmentUpdateDto)
         {
-            var enrollment = await _enrollmentRepository.GetEnrollmentWithDetailsByIdAsync(id);
-
-            if (enrollment == null)
-                return NotFound($"Enrollment with id {id} was not found.");
-
-            var validStatuses = new[] { "Pending", "Paid", "Cancelled" };
-            if (!validStatuses.Contains(enrollmentUpdateModel.Status))
-                return BadRequest("Status must be 'Pending', 'Paid' or 'Cancelled'.");
-
-            if (enrollmentUpdateModel.Status == "Cancelled" && enrollment.Status != "Cancelled")
-            {
-                enrollment.Course!.AvailableSeats += 1;
-                _courseRepository.Update(enrollment.Course);
-            }
-
-            if (enrollment.Status == "Cancelled" && enrollmentUpdateModel.Status != "Cancelled")
-            {
-                if (enrollment.Course!.AvailableSeats <= 0)
-                    return BadRequest("There are no available seats to reactivate this enrollment.");
-
-                enrollment.Course.AvailableSeats -= 1;
-                _courseRepository.Update(enrollment.Course);
-            }
-
-            enrollment.Status = enrollmentUpdateModel.Status;
-            enrollment.AmountPaid = enrollmentUpdateModel.AmountPaid;
-
-            _enrollmentRepository.Update(enrollment);
-            await _enrollmentRepository.SaveChangesAsync();
+            var result = await _enrollmentService.UpdateAsync(id, enrollmentUpdateDto);
+            if (!result.IsSuccess)
+                return BadRequest(result.Message);
 
             return NoContent();
         }
@@ -154,19 +60,9 @@ namespace CourseEnrollment.API.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteEnrollment(int id)
         {
-            var enrollment = await _enrollmentRepository.GetEnrollmentWithDetailsByIdAsync(id);
-
-            if (enrollment == null)
-                return NotFound($"Enrollment with id {id} was not found.");
-
-            if (enrollment.Status != "Cancelled")
-            {
-                enrollment.Course!.AvailableSeats += 1;
-                _courseRepository.Update(enrollment.Course);
-            }
-
-            _enrollmentRepository.Delete(enrollment);
-            await _enrollmentRepository.SaveChangesAsync();
+            var result = await _enrollmentService.DeleteAsync(id);
+            if (!result.IsSuccess)
+                return NotFound(result.Message);
 
             return NoContent();
         }
